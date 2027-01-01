@@ -101,5 +101,56 @@ export const profile = {
     "Web & application servers": ["Nginx", "Apache Tomcat"],
     "Development tools": ["Git", "GitLab", "Jira", "SonarQube", "Artifactory"],
   },
-  certifications: [] as string[],
+  certifications: [
+    {
+      name: "Databricks Certified Data Engineer Associate",
+      issuer: "Databricks",
+      issued: "Jul 2026",
+      url: "https://credentials.databricks.com/f9e96955-2dfd-426e-8fdb-6c6b43788f7d",
+      expires: "Jul 2028",
+      kind: "Certification",
+    },
+    {
+      name: "Docker Training Course for the Absolute Beginner",
+      issuer: "KodeKloud",
+      issued: "Sep 2024",
+      url: "https://learn.kodekloud.com/certificate/e763afa3-684e-4ec1-8f6b-28d3b0435213",
+      kind: "Course certificate",
+    },
+    {
+      name: "Cloud Computing & DevOps",
+      issuer: "Intellipaat",
+      issued: "Apr 2024",
+      url: "https://lms.intellipaat.com/certificate-link/?Yz1jdXMtNTE5MzcwMiZ1PTE0MzM1NSZleHQ9MQ==",
+      kind: "Course certificate",
+    },
+    {
+      name: "AWS Course",
+      issuer: "Intellipaat",
+      issued: "Jan 2024",
+      url: "https://lms.intellipaat.com/certificate-link/?Yz1jdXMtOTEyOTExJnU9MTQzMzU1JmV4dD0x",
+      kind: "Course certificate",
+    },
+    {
+      name: "Azure Administrator Course for AZ-103/AZ-104",
+      issuer: "Intellipaat",
+      issued: "Jan 2024",
+      url: "https://lms.intellipaat.com/certificate-link/?Yz1jdXMtOTEzMDM0JnU9MTQzMzU1JmV4dD0x",
+      kind: "Course certificate",
+    },
+    {
+      name: "DevOps Course",
+      issuer: "Intellipaat",
+      issued: "Jan 2024",
+      url: "https://lms.intellipaat.com/certificate-link/?Yz1jdXMtOTEyNDEyJnU9MTQzMzU1JmV4dD0x",
+      kind: "Course certificate",
+    },
+    {
+      name: "Linux Training",
+      issuer: "Intellipaat",
+      issued: "Jan 2024",
+      url: "https://lms.intellipaat.com/certificate-link/?Yz1jdXMtOTEyNzQ3JnU9MTQzMzU1JmV4dD0x",
+      kind: "Course certificate",
+    }
+  ],
 };

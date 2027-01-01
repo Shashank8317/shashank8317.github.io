@@ -55,13 +55,22 @@ const { resume = false } = Astro.props;
 </section>
 
 {resume && <Skills />}
-{(!resume || p.certifications.length > 0) && (
-  <section id="certifications">
-    <h2>Certifications</h2>
-    {p.certifications.length ? (
-      p.certifications.map((cert) => <p>{cert}</p>)
-    ) : (
-      <p>No certifications listed.</p>
-    )}
-  </section>
-)}
+<section id="certifications">
+  <div class="eyebrow">Credentials</div>
+  <h2>Certifications & training</h2>
+  <ul class="credentials">
+    {p.certifications.map((cert) => (
+      <li class:list={{ professional: cert.kind === "Certification" }}>
+        <a href={cert.url} rel="noreferrer">
+          <span class="credential-type">{cert.kind}</span>
+          <strong>{cert.name}</strong>
+          <span>
+            {cert.issuer} · Issued {cert.issued}
+            {cert.expires && ` · Expires ${cert.expires}`}
+          </span>
+          <Icon name="external" size={19} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

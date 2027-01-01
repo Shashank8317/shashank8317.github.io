@@ -149,8 +149,21 @@ const checkPage = async () => {
     [],
   );
 };
+async function checkCredentials() {
+  const links = page.locator("#certifications a");
+  assert.equal(await links.count(), profile.certifications.length);
+  for (const [index, cert] of profile.certifications.entries()) {
+    const link = links.nth(index);
+    assert.equal(await link.getAttribute("href"), cert.url);
+    assert.equal(new URL(cert.url).protocol, "https:");
+    const text = (await link.textContent()).replace(/\s+/g, " ");
+    for (const value of [cert.name, cert.issuer, cert.issued, cert.expires].filter(Boolean))
+      assert(text.includes(value), "Missing credential detail: " + value);
+  }
+}
 try {
   await open();
+  await checkCredentials();
   console.log("Testing", engine, root.pathname);
   await checkPage();
   const email = await page.locator("#contact .email a").getAttribute("href");
@@ -387,6 +400,7 @@ try {
       await resize(320);
       await layout();
     } else if (slug === "resume") {
+      await checkCredentials();
       const resumeText = (await page.innerText(".paper")).replace(/\s+/g, " ");
       for (const fact of [
         profile.resumeRole,
