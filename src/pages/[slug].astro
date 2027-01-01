@@ -1,0 +1,153 @@
+---
+import Reading from "../layouts/Reading.astro";
+import { featured, labs } from "../data/projects";
+import { profile } from "../data/profile";
+import ProjectArt from "../components/ProjectArt.astro";
+import { simulate } from "../data/simulate";
+export function getStaticPaths() {
+  return [...featured.slice(1), ...labs].map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+const { item } = Astro.props;
+---
+
+<Reading all={!("art" in item)} title={item.title} description={item.summary}>
+  <section style={`--accent:${item.color}`}>
+    <div class="eyebrow">{item.status}</div>
+    <h1>{item.title}</h1>
+    <p class="lead">{item.summary}</p>
+    <ul class="tags flex flex-wrap gap-2">
+      {item.tags.map((tag) => (
+        <li>{tag}</li>
+      ))}
+    </ul>
+    {"art" in item && <ProjectArt art={item.art} />}
+  </section>
+  {"art" in item ? (
+    <section>
+      <h2>My role</h2>
+      <h3>
+        {profile.employment[0].title} · {profile.employment[0].company}
+      </h3>
+      <p>{item.plan}</p>
+      {item.art === "prism" ? (
+        <>
+          <h3 class="mt-8">Infrastructure and delivery</h3>
+          <p>
+            I provisioned AWS infrastructure with Terraform and managed Amazon
+            EKS clusters for Prism. The platform helps teams monitor service
+            performance, detect anomalies and track spending across clouds.
+          </p>
+          <h3 class="mt-8">Release workflow</h3>
+          <p>
+            I built and maintained GitLab CI/CD and GitHub Actions pipelines for
+            build, test and deployment. I worked with other engineering teams on
+            infrastructure changes that supported cost reporting and operational
+            monitoring.
+          </p>
+        </>
+      ) : (
+        <>
+          <h3 class="mt-8">The question</h3>
+          <p>
+            Can a containerized text model respond to changing inference demand
+            by adjusting the number of serving replicas?
+          </p>
+          <h3 class="mt-8">What I tested</h3>
+          <p>
+            I worked with developers to containerize chatbot and text model
+            serving components. We evaluated whether the containers could fit
+            into a CI/CD pipeline. The work was a proof of concept for MLOps
+            infrastructure.
+          </p>
+        </>
+      )}
+    </section>
+  ) : (
+    <>
+      <section class="lab-report" style={`--accent:${item.color}`}>
+        <div class="eyebrow">Local test results</div>
+        <h2>{item.heading}</h2>
+        <p>{item.plan}</p>
+        <dl class="readings">
+          {item.findings.map(([label, value]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>{item.note}</p>
+        <details>
+          <summary>Reproduce this test</summary>
+          <p>
+            On an Apple Silicon Mac with Python 3.14 and Git, start in the
+            portfolio repository. Setup downloads free tools
+            {item.slug !== "automation" && " and container images"}. The test
+            uses synthetic data.
+          </p>
+          <pre><code>{["cd labs/platform","./lab bootstrap",...(item.slug==="automation"?["./lab test",item.command,"./lab inventory --mock-write"]:["./lab up",item.command,"./lab down"])].join("\n")}</code></pre>
+          <p>
+            See <code>labs/platform/{item.slug}/README.md</code> for the
+            walkthrough.
+          </p>
+        </details>
+      </section>
+      <section>
+        <div class="eyebrow">Browser simulation</div>
+        <h2>{item.question}</h2>
+        <p>{item.rule}</p>
+        <div
+          class="simulation"
+          style={`--accent:${item.color}`}
+          data-lab={item.slug}
+        >
+          <label for="input">{item.unit}</label>
+          <div class="flex gap-4 items-center my-5">
+            <input
+              id="input"
+              type="range"
+              min="0"
+              max={item.max}
+              value={item.initial}
+              step="1"
+            />
+            <strong id="value">{item.initial}</strong>
+          </div>
+          <output for="input" aria-live="polite">
+            {simulate(item.slug, item.initial)}
+          </output>
+          <button type="button" class="btn mt-6">
+            Reset example
+          </button>
+        </div>
+        <p class="text-sm mt-5">
+          This example uses synthetic values in your browser. It does not run a
+          cluster, call a cloud API or deploy a service.
+        </p>
+      </section>
+    </>
+  )}
+</Reading>
+<script>
+  import { simulate } from "../data/simulate";
+  const lab = document.querySelector<HTMLElement>("[data-lab]");
+  if (lab) {
+    const input = lab.querySelector("input")!;
+    const update = () => {
+      document.querySelector("#value")!.textContent = input.value;
+      document.querySelector("output")!.textContent = simulate(
+        lab.dataset.lab!,
+        input.valueAsNumber,
+      );
+    };
+    input.addEventListener("input", update);
+    lab.querySelector("button")!.onclick = () => {
+      input.value = input.defaultValue;
+      update();
+    };
+    update();
+  }
+</script>

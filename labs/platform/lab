@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+root=$(cd ../.. && pwd)
+tools="$root/.tools/infra"
+venv="$root/.tools/labs-venv"
+if [[ ${1:-} == bootstrap ]]; then
+  scripts/tools-mac.sh
+  python3 -m venv "$venv"
+  "$venv/bin/python" -m pip install --only-binary=:all: -r requirements.txt
+  exit
+fi
+[[ -x "$venv/bin/python" ]] || { echo 'Run ./lab bootstrap first.' >&2; exit 1; }
+umask 077
+if [[ ! -s $tools/workdir ]]; then
+  mktemp -d /private/tmp/sm.XXXXXX > "$tools/workdir"
+fi
+work=$(cat "$tools/workdir")
+[[ $work =~ ^/private/tmp/sm\.[a-zA-Z0-9]{6}$ && -O $work && -d $work && ! -L $work ]] || exit 1
+# Clear inherited profiles, kubeconfig, Docker contexts and cloud variables.
+exec env -i PATH="$tools/bin:$venv/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+  HOME="$work" COLIMA_HOME="$work/.colima" DOCKER_CONFIG="$work/.docker" \
+  KUBECONFIG="$work/config" DOCKER_HOST="unix://$work/.colima/default/docker.sock" \
+  AWS_EC2_METADATA_DISABLED=true AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null \
+  INFRA="$tools" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+  bash scripts/run.sh "$@"

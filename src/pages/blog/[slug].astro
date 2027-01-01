@@ -1,0 +1,32 @@
+---
+import Reading from "../../layouts/Reading.astro";
+import { notes } from "../../data/notes";
+export function getStaticPaths() {
+  return notes.map((note) => ({
+    params: { slug: note.slug },
+    props: { note },
+  }));
+}
+const { note } = Astro.props;
+const home = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+---
+
+<Reading title={note.title} description={note.intro} back="Blog">
+  <section>
+    <div class="eyebrow">Engineering notes · {note.category}</div>
+    <h1>{note.title}</h1>
+    <p class="lead">{note.intro}</p>
+  </section>
+  <article class="note-body">
+    {note.sections.map((part) => (
+      <>
+        <h2>{part.title}</h2>
+        <p>{part.text}</p>
+        {part.code && <pre><code>{part.code}</code></pre>}
+      </>
+    ))}
+    <a class="btn mt-10" href={home + "terraform-aws/"}>
+      Explore the Terraform lab →
+    </a>
+  </article>
+</Reading>

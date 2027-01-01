@@ -1,0 +1,15 @@
+groups:
+  - name: synthetic
+    rules:
+      - record: lab:error_ratio
+        expr: lab_window_errors / lab_window_requests
+      - alert: WindowErrorRateHigh
+        expr: lab:error_ratio > 0.01
+        for: 4s
+        labels: {severity: warning}
+        annotations:
+          summary: Synthetic request window exceeds 1% failures
+      - alert: LabTargetMissing
+        expr: up{job="synthetic"} == 0 or absent(up{job="synthetic"})
+        for: 10s
+        labels: {severity: warning}

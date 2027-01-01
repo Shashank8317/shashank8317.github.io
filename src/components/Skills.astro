@@ -1,0 +1,31 @@
+---
+import { profile as p } from "../data/profile";
+import Icon from "./Icon.astro";
+const icons = [
+  "cloud",
+  "layers",
+  "box",
+  "branch",
+  "terminal",
+  "pulse",
+  "database",
+  "server",
+  "code",
+] as const;
+---
+
+<section id="skills">
+  <div class="eyebrow">Toolbox</div>
+  <h2>Skills</h2>
+  <div class="skillset grid md:grid-cols-2 lg:grid-cols-3">
+    {Object.entries(p.skills).map(([group, list], index) => (
+      <div>
+        <h3>
+          <Icon name={icons[index] ?? "code"} />
+          {group}
+        </h3>
+        <p>{list.join(" · ")}</p>
+      </div>
+    ))}
+  </div>
+</section>

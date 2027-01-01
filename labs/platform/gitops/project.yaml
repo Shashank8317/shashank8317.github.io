@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: lab
+  namespace: argocd
+spec:
+  sourceRepos: [git://repository.argocd.svc.cluster.local/service]
+  destinations:
+    - namespace: workloads
+      server: https://kubernetes.default.svc
+  namespaceResourceWhitelist:
+    - {group: apps, kind: Deployment}
+    - {group: "", kind: Service}

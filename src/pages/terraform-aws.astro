@@ -1,0 +1,191 @@
+---
+import Reading from "../layouts/Reading.astro";
+import { projects } from "../data/projects";
+import checks from "../../labs/terraform-aws/evidence/verified.json";
+import report from "../../labs/terraform-aws/evidence/mock-tests.txt?raw";
+
+import security from "../../labs/terraform-aws/evidence/security.txt?raw";
+
+const [scanSummary, controls] = security.trim().split("\n\n");
+const project = projects.find((p) => p.slug === "terraform-aws")!;
+
+const result = report.trim().split("\n").at(-1);
+const tiers = [
+  {
+    label: "Application",
+    cidrs: ["10.42.0.0/24", "10.42.1.0/24"],
+    uses: ["EC2 · EKS", "EKS"],
+  },
+  {
+    label: "Database",
+    cidrs: ["10.42.16.0/24", "10.42.17.0/24"],
+    uses: ["RDS subnet group", "RDS subnet group"],
+  },
+];
+---
+
+<Reading title={project.title} description={project.summary}>
+  <section>
+    <div class="eyebrow">{project.status} · AWS mock provider</div>
+    <h1>{project.title}</h1>
+    <p class="mt-5 text-lg">
+      {project.summary} All IDs are synthetic. No AWS account or running
+      infrastructure is involved.
+    </p>
+    <dl class="readings" style={`--accent:${project.color}`}>
+      <div>
+        <dt>Mock tests</dt>
+        <dd>{checks.passed} passed</dd>
+      </div>
+      <div>
+        <dt>Trivy checks</dt>
+        <dd>{checks.trivyChecks} passed</dd>
+      </div>
+      <div>
+        <dt>Regressions caught</dt>
+        <dd>
+          {checks.mutations} of {checks.mutations}
+        </dd>
+      </div>
+    </dl>
+    <p>
+      I compared {checks.valid} valid plans with a reviewed resource list, then
+      checked that Terraform rejected {checks.rejected} invalid inputs. All
+      tests used the local AWS mock provider.
+    </p>
+  </section>
+  <section>
+    <h2>Network layout</h2>
+    <p>
+      Each tier gets one subnet per availability zone. The EKS control plane
+      uses both application subnets. The database subnet group spans both zones,
+      with no claim of a running standby.
+    </p>
+    <figure class="mt-6 rounded-2xl border border-violet-400/30 bg-violet-400/5 p-4 sm:p-7">
+      <figcaption class="flex flex-wrap items-center justify-between gap-2 font-mono text-sm text-violet-200">
+        <span>VPC · 10.42.0.0/16</span>
+        <span>No internet gateway</span>
+      </figcaption>
+      <div class="grid sm:grid-cols-2 gap-4 mt-5">
+        {[0, 1].map((i) => (
+          <div class="rounded-xl border border-dashed border-white/20 p-3 sm:p-5">
+            <h3 class="text-base">us-east-1{i === 0 ? "a" : "b"}</h3>
+            {tiers.map((tier, index) => (
+              <div>
+                {index === 1 && (
+                  <div class="py-2 text-sm text-center text-slate-300">
+                    {i === 0 ? "↓ TCP 5432" : "Separate tier"}
+                  </div>
+                )}
+                <div
+                  class:list={[
+                    "rounded-lg px-4 py-3",
+                    index === 0
+                      ? "bg-violet-400/10 text-violet-200"
+                      : "bg-teal-400/10 text-teal-200",
+                  ]}
+                >
+                  <strong>{tier.label}</strong>
+                  <code class="block text-sm">{tier.cidrs[i]}</code>
+                  <div class="mt-1 text-sm text-slate-300">{tier.uses[i]}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <p class="mt-4 text-sm">
+        Only the EC2 application group has the modeled PostgreSQL path. The
+        rules reference security groups across the VPC.
+      </p>
+    </figure>
+    <div class="grid sm:grid-cols-2 gap-6 mt-8">
+      <div>
+        <h3>Release artifacts</h3>
+        <p>
+          Only the application route table connects to the S3 gateway. The
+          endpoint policy allows the EC2 role to read <code>releases/*</code>
+          in one bucket. The bucket requires HTTPS, and the role can decrypt
+          those objects only through S3.
+        </p>
+      </div>
+      <div>
+        <h3>Service identities</h3>
+        <p>
+          EC2 and EKS trust different service principals. The EKS endpoint is
+          private and the cluster policy belongs to its own role.
+        </p>
+      </div>
+      <div>
+        <h3>Database recovery</h3>
+        <p>
+          RDS uses separate subnets and a dedicated route table. Tests check
+          seven days of backups, deletion protection and a named final snapshot
+          that preserves tags.
+        </p>
+      </div>
+      <div>
+        <h3>Cross-module checks</h3>
+        <p>
+          I changed the environment and VPC range together. The test follows the
+          EC2 profile, network rules, release prefix and encryption key across
+          the six modules.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section id="security">
+    <div class="eyebrow">Local CI</div>
+    <h2>From 13 findings to zero</h2>
+    <p>
+      The first Trivy scan flagged gaps in encryption, logging and database
+      settings, plus missing descriptions on network rules and groups. The
+      revised model uses separate synthetic key references for S3 objects, EKS
+      secrets and database metrics. Access logs and rejected traffic point to a
+      synthetic audit bucket.
+    </p>
+    <div class="mt-6 rounded-xl border border-white/15 bg-black/25 p-4 sm:p-6">
+      <div class="mb-4 font-mono text-emerald-300">{scanSummary}</div>
+      <details>
+        <summary>Inspect the deliberately unsafe test copy</summary>
+        <pre class="mt-4 whitespace-pre-wrap break-all text-sm text-slate-300">{controls}</pre>
+      </details>
+    </div>
+  </section>
+  <section id="evidence">
+    <div class="eyebrow">Terraform test</div>
+    <h2>What the scanner missed</h2>
+    <p>
+      {project.plan} One test widens the S3 egress rule from port 443 to ports
+      443–444 in a disposable copy. The scanner raised no finding for that
+      change. A Terraform assertion caught it because this application requires
+      HTTPS on port 443 alone.
+    </p>
+    <div class="mt-6 rounded-xl border border-white/15 bg-black/25 p-4 sm:p-6">
+      <div class="mb-4 font-mono text-emerald-300">{result}</div>
+      <details>
+        <summary>Read the recorded test output</summary>
+        <pre class="mt-4 whitespace-pre-wrap break-all text-sm text-slate-300">{report.trim()}</pre>
+      </details>
+    </div>
+    <p class="mt-5">
+      The passing results above come from the unchanged lab with outbound IP
+      connections blocked. They cover Terraform configuration and resource
+      references. Runtime connectivity, effective AWS permissions and failover
+      remain unverified.
+    </p>
+  </section>
+  <section class="lab-report" id="reproduce">
+    <h2>Reproduce the checks</h2>
+    <p>
+      From the repository root, install the pinned tools once. The check script
+      uses the local provider mirror, disables the backend and runs only mock
+      plans. The final command tests CI failures in temporary copies.
+    </p>
+    <pre><code>{["cd labs/terraform-aws", "./scripts/bootstrap.sh", "./scripts/check.sh", "python3 scripts/verify-ci.py"].join("\n")}</code></pre>
+    <p>
+      See <code>labs/terraform-aws/SECURITY.md</code> for the test cases and
+      limitations.
+    </p>
+  </section>
+</Reading>

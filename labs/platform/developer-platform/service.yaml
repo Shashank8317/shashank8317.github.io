@@ -1,0 +1,4 @@
+# Values shared by Helm and the local build pipeline
+image: lab-service:local
+replicas: 3
+release: v1

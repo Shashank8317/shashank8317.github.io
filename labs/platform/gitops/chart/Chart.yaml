@@ -1,0 +1,4 @@
+apiVersion: v2
+name: lab-service
+description: Local-only instrumented HTTP service
+version: 1.0.0

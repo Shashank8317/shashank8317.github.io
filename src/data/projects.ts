@@ -1,0 +1,200 @@
+import {
+  siTerraform,
+  siTrivy,
+  siKubernetes,
+  siGrafana,
+  siPython,
+  siDocker,
+} from "simple-icons";
+import terraform from "../../labs/terraform-aws/evidence/verified.json";
+import results from "../../labs/platform/evidence/verified.json";
+import { profile } from "./profile";
+
+const inventory = Object.values(terraform.modules);
+if (
+  inventory.length !== 6 ||
+  inventory.some((n) => n < 1) ||
+  inventory.reduce((a, b) => a + b, 0) !== terraform.resources ||
+  terraform.passed !== terraform.valid + terraform.rejected ||
+  Math.min(
+    terraform.valid,
+    terraform.rejected,
+    terraform.trivyChecks,
+    terraform.mutations,
+  ) < 1 ||
+  terraform.findings !== 0
+) {
+  throw new Error(
+    "Review Terraform verification evidence before building the site.",
+  );
+}
+const [prism, serving] = profile.employment[0].work;
+export const featured = [
+  {
+    title: "Terraform AWS Infrastructure Platform",
+    icon: siTerraform,
+    color: "#b396ff",
+    slug: "terraform-aws",
+    art: "infra",
+    status: "Verified locally",
+    summary: `Six Terraform modules for a private AWS network. I checked ${terraform.resources} modeled resources with offline mock plans and Trivy.`,
+    tags: ["Terraform", "AWS", "Trivy"],
+    plan: `I introduced ${terraform.mutations} deliberate changes across the six modules. Terraform caught each one.`,
+  },
+  {
+    title: prism.name,
+    icon: null,
+    color: "#58e1cb",
+    slug: "prism",
+    art: "prism",
+    status: "Professional work",
+    summary:
+      "Infrastructure and delivery pipelines for an observability and cloud cost management platform.",
+    tags: ["Amazon EKS", "Terraform", "GitLab CI/CD", "GitHub Actions"],
+    plan: prism.detail,
+  },
+  {
+    title: "LLM Deployment and Serving on Kubernetes",
+    icon: null,
+    color: "#79b7ff",
+    slug: "llm-serving",
+    art: "model",
+    status: "Proof of concept",
+    summary:
+      "Containerized model endpoints that scale with inference traffic using Kubernetes and KEDA.",
+    tags: ["Docker", "Kubernetes", "Terraform", "KEDA"],
+    plan: serving.detail,
+  },
+];
+
+const {
+  devsecops: security,
+  gitops: git,
+  observability: metrics,
+  automation: cloud,
+  "developer-platform": platform,
+} = results;
+
+export const labs = [
+  {
+    title: "End-to-End DevSecOps Pipeline",
+    slug: "devsecops",
+    icon: siTrivy,
+    color: "#53dbbd",
+    summary:
+      "A local build pipeline that rejects a root container, checks the corrected image and tests the running service.",
+    tags: ["Trivy", "Docker", "pytest"],
+    heading: "Can the pipeline stop an unsafe build?",
+    plan: "I ran a temporary Dockerfile through the same configuration checks as the release. Changing only the user to root triggered the expected rule. The corrected image ran with a read-only filesystem and no external network.",
+    findings: [
+      ["Root fixture", security.blocked + " blocked"],
+      ["Dockerfile", security.checks + " checks passed"],
+      ["Runtime user", "UID " + security.uid],
+    ],
+    note:
+      "Trivy reported " +
+      security.secretFindings +
+      " secret findings in the local image. The scan covered configuration and secrets. Package CVEs were outside its scope.",
+    command: "./lab pipeline",
+    question: "Would the release pass?",
+    unit: "High-severity findings",
+    max: 10,
+    initial: 2,
+    rule: "This example isolates high-severity findings. The local pipeline rejects every failed Dockerfile check. Set the count to zero to see the next stage.",
+  },
+  {
+    title: "Kubernetes GitOps Platform",
+    slug: "gitops",
+    icon: siKubernetes,
+    color: "#6ba7ff",
+    summary:
+      "Argo CD restored a manually scaled deployment and rolled back a release through a Git revert on kind.",
+    tags: ["Kubernetes", "Helm", "Argo CD"],
+    heading: "What happens when the cluster drifts?",
+    plan: "I ran a Git server inside kind and let Argo CD render the Helm chart. I scaled the Deployment outside Git. Argo CD restored the declared replica count while the commit stayed unchanged.",
+    findings: [
+      ["Replica count", [git.desired, git.drift, git.restored].join(" → ")],
+      ["HTTP version", git.versions.join(" → ")],
+      ["Git history", git.commits + " commits"],
+    ],
+    note: "The second commit changed the release setting on the same image. I reverted it and checked the Git tree, workload health and HTTP response against the original release.",
+    command: "./lab verify",
+    question: "How much drift needs correcting?",
+    unit: "Running replicas",
+    max: 10,
+    initial: 5,
+    rule: "Git declares three replicas. Change the live count to see how a controller would reconcile it with that target.",
+  },
+  {
+    title: "Kubernetes Observability Stack",
+    slug: "observability",
+    icon: siGrafana,
+    color: "#ffad64",
+    summary:
+      "An instrumented service, two Grafana panels and a Prometheus alert tested on both sides of a 1% threshold.",
+    tags: ["Prometheus", "Grafana", "Kubernetes"],
+    heading: "When should an operator intervene?",
+    plan: "I used a synthetic window of 1,000 requests so the boundary was repeatable. Prometheus evaluated the failure ratio every two seconds. The rule required four seconds above 1% before firing.",
+    findings: metrics.observations.map(([errors, state]) => [
+      String(errors) + " failures",
+      String(state),
+    ]),
+    note: "I checked the firing sample through Prometheus and Grafana, cleared the fault on every replica and confirmed that the service recovered. The fixture models request counts without generating production traffic.",
+    command: "./lab verify",
+    question: "When would the alert fire?",
+    unit: "Failed requests out of 1,000",
+    max: 100,
+    initial: 15,
+    rule: "This example evaluates a single window of 1,000 requests. The alert fires above a 1% error rate. Try 10 failures, then 11.",
+  },
+  {
+    title: "Python Cloud Automation Toolkit",
+    slug: "automation",
+    icon: siPython,
+    color: "#ffdc73",
+    summary:
+      "A Python CLI that inventories synthetic S3 objects, handles throttling and previews retention tags before a mock write.",
+    tags: ["Python", "botocore", "pytest"],
+    heading: "Can a dry run guarantee zero writes?",
+    plan: "I used botocore Stubber to specify every permitted API call. The first read returned a throttle response. The retry succeeded, and the inventory followed the continuation token to the next page.",
+    findings: [
+      ["Pages read", String(cloud.pages)],
+      ["Dry-run writes", String(cloud.dryRunWrites)],
+      ["Stubbed writes", String(cloud.mockWrites)],
+    ],
+    note: "The planner preserved an owner tag and skipped the already compliant object. The tests blocked sockets and DNS, then checked retry limits, access denial and invalid continuation tokens.",
+    command: "./lab inventory",
+    question: "How many API pages are needed?",
+    unit: "Inventory records",
+    max: 250,
+    initial: 101,
+    rule: "The example inventory returns at most 50 records per response. A final partial page still takes a request, and an empty inventory needs an initial lookup.",
+  },
+  {
+    title: "Internal Developer Platform",
+    slug: "developer-platform",
+    icon: siDocker,
+    color: "#7bcfff",
+    summary:
+      "One CLI takes a named service from a template through build, deployment, monitoring and teardown.",
+    tags: ["Docker", "Kubernetes", "Python"],
+    heading: "Can a new checkout reproduce the workflow?",
+    plan: "I used a clean local Git clone and cached tools to build the checkout service. The CLI checked the requested CPU budget, deployed the service through Argo CD and queried both dashboard panels through Grafana.",
+    findings: [
+      ["Ready replicas", String(platform.replicas)],
+      ["Panel queries", String(platform.panels)],
+      [
+        "Teardown",
+        platform.pruned && platform.clusterRemoved ? "Confirmed" : "Incomplete",
+      ],
+    ],
+    note: "The test checked that the Service and Deployment disappeared before removing the disposable kind cluster. This template hosts one service at a time on an Apple Silicon Mac.",
+    command: "./lab rehearse",
+    question: "Does the service fit its quota?",
+    unit: "Requested replicas",
+    max: 12,
+    initial: 3,
+    rule: "The service template requests 250 millicores of CPU per replica. The example namespace has 2,000 millicores available. This calculator shows unused capacity at zero. The deployment CLI accepts one to eight replicas.",
+  },
+].map((item) => ({ ...item, status: "Verified locally" }));
+export const projects = [...featured, ...labs];

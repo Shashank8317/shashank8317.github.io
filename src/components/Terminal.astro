@@ -1,0 +1,130 @@
+---
+import { profile as p } from "../data/profile";
+import { projects } from "../data/projects";
+const commands = {
+  whoami: `${p.name} · ${p.role} · ${p.experience} · ${p.location}`,
+  experience: p.employment
+    .map((job) => `${job.title} · ${job.company} · ${job.dates}`)
+    .join("\n"),
+  education: p.education
+    .map((item) => `${item.degree} · ${item.school} · ${item.status}`)
+    .join("\n"),
+  skills: Object.entries(p.skills)
+    .map(([name, list]) => name + " · " + list.join(", "))
+    .join("\n"),
+  projects: projects.map((item) => item.title + " — " + item.status).join("\n"),
+  contact: p.email + "\n" + p.linkedin,
+};
+---
+
+<dialog
+  aria-labelledby="terminal-title"
+  data-commands={JSON.stringify(commands)}
+>
+  <div class="flex items-center justify-between border-b border-white/10 px-5 py-3">
+    <h2 id="terminal-title">Portfolio terminal</h2>
+    <form method="dialog">
+      <button aria-label="Close terminal" class="text-2xl">
+        ×
+      </button>
+    </form>
+  </div>
+  <div class="p-5">
+    <p>Choose a command or type one below. Use ↑ and ↓ for history.</p>
+    <div class="flex flex-wrap gap-2 my-4 text-violet-300">
+      {[...Object.keys(commands), "help", "clear"].map((key) => (
+        <button data-run={key}>{key}</button>
+      ))}
+    </div>
+    <div
+      id="output"
+      role="log"
+      tabindex="0"
+      aria-label="Command output"
+      class="max-h-[38dvh] overflow-auto whitespace-pre-wrap break-words"
+    ></div>
+    <form id="shell" class="flex items-center gap-3 mt-4">
+      <label for="cmd" class="text-violet-300">
+        ~ $
+      </label>
+      <input
+        aria-label="Portfolio command"
+        id="cmd"
+        class="flex-1 min-w-0"
+        autocomplete="off"
+        autocapitalize="off"
+        maxlength="100"
+        spellcheck="false"
+        autofocus
+      />
+      <button>Run ↵</button>
+    </form>
+  </div>
+</dialog>
+<script>
+  const history: string[] = [];
+  let cursor = 0;
+  let draft = "";
+  const dialog = document.querySelector("dialog")!;
+  const input = document.querySelector<HTMLInputElement>("#cmd")!;
+  const output = document.querySelector("#output")!;
+  const commands: Record<string, string> = JSON.parse(dialog.dataset.commands!);
+  commands.help = [...Object.keys(commands), "help", "clear"].join(" · ");
+  document.querySelector("#terminal")!.addEventListener("click", () => {
+    dialog.showModal();
+    input.focus();
+  });
+  function run(value: string) {
+    const key = value.trim().toLowerCase();
+    if (key === "clear") {
+      output.replaceChildren();
+      history.length = 0;
+    } else if (key) {
+      if (key !== history.at(-1) && Object.hasOwn(commands, key)) {
+        history.push(key);
+        if (history.length > 30) history.shift();
+      }
+      const line = document.createElement("div");
+      line.textContent =
+        "~ $ " +
+        key +
+        "\n" +
+        (Object.hasOwn(commands, key)
+          ? commands[key]
+          : "Unknown command. Try help.") +
+        "\n\n";
+      output.append(line);
+      if (output.childElementCount > 30) output.firstElementChild?.remove();
+      output.scrollTop = output.scrollHeight;
+    }
+    cursor = history.length;
+    draft = "";
+    input.value = "";
+    input.focus();
+  }
+  input.addEventListener("keydown", (e) => {
+    if (!history.length || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    if (cursor === history.length) draft = input.value;
+    cursor = Math.min(
+      history.length,
+      Math.max(0, cursor + (e.key === "ArrowUp" ? -1 : 1)),
+    );
+    input.value = history[cursor] ?? draft;
+  });
+  dialog.addEventListener("close", () => {
+    document
+      .querySelector<HTMLButtonElement>("#terminal")!
+      .focus({ preventScroll: true });
+    input.value = "";
+    cursor = history.length;
+    draft = "";
+  });
+  document.querySelector("#shell")!.addEventListener("submit", (e) => {
+    e.preventDefault();
+    run(input.value);
+  });
+  dialog
+    .querySelectorAll<HTMLButtonElement>("[data-run]")
+    .forEach((button) => (button.onclick = () => run(button.dataset.run!)));
+</script>

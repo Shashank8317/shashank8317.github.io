@@ -1,0 +1,31 @@
+{
+  "name": "shashank-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview",
+    "preview:resume": "node scripts/resume-preview.mjs",
+    "test": "node tests/browser.mjs",
+    "verify": "node tests/verify.mjs",
+    "review": "node scripts/preflight.mjs",
+    "verify:pages": "node tests/verify.mjs --pages"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/manrope": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.5",
+    "simple-icons": "^16.42.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.66.1"
+  }
+}

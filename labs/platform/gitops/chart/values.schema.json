@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["replicas", "release", "image"],
+  "additionalProperties": false,
+  "properties": {
+    "replicas": {"type": "integer", "minimum": 1, "maximum": 8},
+    "release": {"enum": ["v1", "v2"]},
+    "image": {"type": "string", "pattern": "^lab-service:[a-z0-9.-]+$"}
+  }
+}

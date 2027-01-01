@@ -1,0 +1,67 @@
+---
+import { profile as p } from "../data/profile";
+import Icon from "./Icon.astro";
+import Skills from "./Skills.astro";
+interface Props {
+  resume?: boolean;
+}
+const { resume = false } = Astro.props;
+---
+
+{!resume && <Skills />}
+<section id="experience">
+  <div class="eyebrow">Career</div>
+  <h2>Experience</h2>
+  {p.employment.map((job) => (
+    <article class="position">
+      <div class="position-meta">
+        <p>{job.dates}</p>
+        <h3>{job.title}</h3>
+        <strong>{job.company}</strong>
+      </div>
+      <div>
+        <ul>
+          {job.points.map((point) => (
+            <li>{point}</li>
+          ))}
+        </ul>
+        {job.work.length > 0 && (
+          <div class="work">
+            {job.work.map((item) => (
+              <p>
+                <strong>{item.name}</strong> — {item.detail}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
+  ))}
+</section>
+<section id="education">
+  <div class="eyebrow">Background</div>
+  <h2>Education</h2>
+  {p.education.map((item) => (
+    <div class="degree">
+      <h3>
+        <Icon name="school" size={22} />
+        {item.degree}
+      </h3>
+      <p>
+        {item.school} · {item.status}
+      </p>
+    </div>
+  ))}
+</section>
+
+{resume && <Skills />}
+{(!resume || p.certifications.length > 0) && (
+  <section id="certifications">
+    <h2>Certifications</h2>
+    {p.certifications.length ? (
+      p.certifications.map((cert) => <p>{cert}</p>)
+    ) : (
+      <p>No certifications listed.</p>
+    )}
+  </section>
+)}

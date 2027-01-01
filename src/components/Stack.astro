@@ -1,0 +1,145 @@
+<svg class="stack" viewBox="-330 -265 660 530" aria-hidden="true" fill="none">
+  <defs>
+    <linearGradient id="rim">
+      <stop stop-color="#6542d6" />
+      <stop offset=".1" stop-color="#29205d" />
+      <stop offset=".47" stop-color="#4b29a6" />
+      <stop offset=".5" stop-color="#a581ff" />
+      <stop offset=".53" stop-color="#311678" />
+      <stop offset=".92" stop-color="#191339" />
+      <stop offset="1" stop-color="#7653dd" />
+    </linearGradient>
+    <linearGradient id="face" x2=".8" y2="1">
+      <stop stop-color="#8058fa" />
+      <stop offset=".5" stop-color="#382188" />
+      <stop offset="1" stop-color="#140f30" />
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#e9dfff" />
+      <stop offset=".36" stop-color="#9f70ff" />
+      <stop offset=".72" stop-color="#6521ff" stop-opacity=".6" />
+      <stop offset="1" stop-color="#3812ff" stop-opacity="0" />
+    </radialGradient>
+    <filter id="bloom" x="-80%" y="-100%" width="260%" height="300%">
+      <feGaussianBlur stdDeviation="6" />
+    </filter>
+    <pattern id="mesh" width="44" height="24" patternUnits="userSpaceOnUse">
+      <path
+        d="m0 0 44 24m0-24L0 24"
+        stroke="#bdaaff"
+        stroke-opacity=".16"
+        stroke-width=".8"
+      />
+    </pattern>
+    <path
+      id="tile"
+      d="M-177 -9 -17 -96 Q0 -105 17 -96 L177 -9 Q193 0 177 9 L17 96 Q0 105 -17 96 L-177 9 Q-193 0 -177 -9Z"
+    />
+    <g id="layer">
+      <path
+        d="M-185 0v23q0 5 8 10l160 87q17 9 34 0l160-87q8-5 8-10V0"
+        fill="url(#rim)"
+        stroke="#9370ff"
+      />
+      <use href="#tile" fill="url(#face)" stroke="#c1aaff" stroke-width="1.6" />
+      <use href="#tile" fill="url(#mesh)" />
+      <use href="#tile" transform="scale(.92)" stroke="#ae90ff" opacity=".43" />
+      {[-146, -136, -126].map((x) => (
+        <ellipse cx={x} cy={119 + x * 0.54} rx="2.4" ry="3" fill="#c9fffc" />
+      ))}
+      <path
+        d="m93 61 52-28"
+        stroke="#bc9aff"
+        stroke-width="3"
+        stroke-dasharray="2 4"
+      />
+    </g>
+    <g id="traces" stroke="#8059ef">
+      {[
+        "M115 35l91 50h51l60 33",
+        "M135 12l72 39h86",
+        "M146 -37l81-44h45l47-26",
+        "M82 114l87 47h55",
+        "M36 128l130 71",
+        "M136 -107l65-35h56",
+      ].map((d) => (
+        <path d={d} opacity=".64" />
+      ))}
+      {[
+        [317, 118],
+        [293, 51],
+        [272, -81],
+        [224, 161],
+        [166, 199],
+        [257, -142],
+      ].map(([x, y]) => (
+        <g>
+          <circle cx={x} cy={y} r="8" fill="#8652ff" filter="url(#bloom)" />
+          <circle cx={x} cy={y} r="3" fill="#d4c2ff" />
+        </g>
+      ))}
+    </g>
+  </defs>
+  <use href="#traces" />
+  <use href="#traces" transform="rotate(180)" />
+  <use
+    href="#tile"
+    y="90"
+    stroke="#7943ed"
+    transform="scale(1.28)"
+    stroke-dasharray="4 6"
+    opacity=".6"
+  />
+  {[72, -10, -92].map((y, i) => (
+    <g transform={`translate(0 ${y})`}>
+      <use href="#layer" />
+      {i < 2 && (
+        <g>
+          <ellipse rx="181" ry="88" fill="url(#light)" />
+          <use
+            href="#tile"
+            transform="scale(.89)"
+            stroke="#8642ff"
+            stroke-width="12"
+            filter="url(#bloom)"
+          />
+          <use
+            href="#tile"
+            transform="scale(.89)"
+            stroke="#dabaff"
+            stroke-width="2"
+          />
+        </g>
+      )}
+    </g>
+  ))}
+  <g
+    transform="translate(0 -92) matrix(1 .54 -1 .54 0 0)"
+    stroke="white"
+    stroke-width="11"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path id="prompt" d="m-43-24 25 24-25 24m40 0h44" />
+    <use href="#prompt" filter="url(#bloom)" />
+  </g>
+  {[-185, 0, 185].map((x) => (
+    <path
+      d={`M${x} -168v308`}
+      stroke="#b597ff"
+      stroke-dasharray="2 6"
+      opacity=".48"
+    />
+  ))}
+  {[
+    [210, -40],
+    [-235, 92],
+    [98, -196],
+    [-142, 170],
+    [265, 112],
+    [-274, -52],
+    [-70, -209],
+  ].map(([x, y]) => (
+    <path d={`M${x - 4} ${y}h8m-4 -4v8`} stroke="#baa2ff" />
+  ))}
+</svg>

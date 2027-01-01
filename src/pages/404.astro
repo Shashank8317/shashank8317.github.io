@@ -1,0 +1,23 @@
+---
+import Reading from "../layouts/Reading.astro";
+const home = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+---
+
+<Reading
+  title="Page not found"
+  description="Return to the portfolio."
+  back="Home"
+  noindex
+>
+  <section>
+    <div class="eyebrow">404</div>
+    <h1>Page not found</h1>
+    <p class="mt-5">
+      This link may be outdated. You can still browse the projects or get in
+      touch.
+    </p>
+    <a class="btn primary mt-7" href={home + "#projects"}>
+      View projects →
+    </a>
+  </section>
+</Reading>

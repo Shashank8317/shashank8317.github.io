@@ -1,0 +1,107 @@
+---
+import Reading from "../layouts/Reading.astro";
+import { profile as p } from "../data/profile";
+import Career from "../components/Career.astro";
+import Icon from "../components/Icon.astro";
+const downloads = import.meta.env.BASE_URL.replace(/\/$/, "") + "/downloads/";
+---
+
+<Reading title="Resume" description={p.resumeSummary} back="Home" noindex>
+  <div class="paper">
+    <div class="print-controls">
+      <span class="eyebrow">Resume</span>
+      <div class="resume-actions">
+        <a class="btn" href={downloads + "ShashankM-Resume.docx"} download>Download Word</a>
+        <a class="btn" href={downloads + "ShashankM-Resume.pdf"} download>Download PDF</a>
+        <button id="print" class="btn primary" disabled>
+          <Icon name="print" size={18} />
+          Print résumé
+        </button>
+      </div>
+    </div>
+    <section class="hero">
+      <div class="intro">
+        <h1>{p.name}</h1>
+        <p class="role">{p.resumeRole}</p>
+        <p class="summary">{p.resumeSummary}</p>
+        <div class="facts">
+          {p.location}
+          <i></i>
+          {p.experience} of experience
+        </div>
+        <div class="print-contact">
+          <a href={"mailto:" + p.email}>{p.email}</a> ·{" "}
+          <a href={p.linkedin}>
+            {p.linkedin.replace(/^https:\/\//, "").replace(/\/$/, "")}
+          </a>
+        </div>
+      </div>
+    </section>
+    <Career resume />
+  </div>
+  <div class="print-pages" aria-hidden="true">
+    {[1, 2].map((n) => (
+      <img src={downloads + "resume-page-" + n + ".png"} alt="" />
+    ))}
+  </div>
+</Reading>
+<style>
+  .resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .resume-actions .btn {
+    flex: auto;
+    padding: 0 14px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .print-pages {
+    display: none;
+  }
+  @media print {
+    @page {
+      size: letter;
+      margin: 0;
+    }
+    :global(body), :global(main.wrap) {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+    }
+    .paper {
+      display: none;
+    }
+    .print-pages {
+      display: block;
+    }
+    .print-pages img {
+      display: block;
+      width: 100%;
+      height: 100vh;
+      object-fit: contain;
+      break-inside: avoid;
+    }
+    .print-pages img + img {
+      break-before: page;
+    }
+  }
+</style>
+<script>
+  const sheets = document.querySelectorAll<HTMLImageElement>(".print-pages img");
+  const button = document.querySelector<HTMLButtonElement>(".resume-actions #print");
+  if (button) {
+    const prepare = () => {
+      if (sheets.length !== 2 || [...sheets].some((img) => !img.naturalWidth)) {
+        button.textContent = "Use PDF to print";
+        return;
+      }
+      button.onclick = () => window.print();
+      button.disabled = false;
+    };
+    if (document.readyState === "complete") prepare();
+    else window.addEventListener("load", prepare, { once: true });
+  }
+</script>

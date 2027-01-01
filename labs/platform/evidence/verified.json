@@ -1,0 +1,52 @@
+{
+  "automation": {
+    "pages": 2,
+    "objects": 2,
+    "planned": 1,
+    "dryRunWrites": 0,
+    "mockWrites": 1
+  },
+  "devsecops": {
+    "blocked": "DS-0002",
+    "checks": 27,
+    "uid": 10001,
+    "secretFindings": 0,
+    "release": "v1"
+  },
+  "gitops": {
+    "desired": 3,
+    "drift": 1,
+    "restored": 3,
+    "commits": 3,
+    "versions": [
+      "v1",
+      "v2",
+      "v1"
+    ]
+  },
+  "observability": {
+    "alert": "WindowErrorRateHigh",
+    "window": 1000,
+    "observations": [
+      [
+        10,
+        "inactive"
+      ],
+      [
+        11,
+        "firing"
+      ],
+      [
+        0,
+        "inactive"
+      ]
+    ]
+  },
+  "developer-platform": {
+    "service": "checkout",
+    "replicas": 3,
+    "panels": 2,
+    "pruned": true,
+    "clusterRemoved": true
+  }
+}
