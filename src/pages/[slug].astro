@@ -1,4 +1,5 @@
 ---
+import RepositoryLink from "../components/RepositoryLink.astro";
 import Reading from "../layouts/Reading.astro";
 import { featured, labs } from "../data/projects";
 import { profile } from "../data/profile";
@@ -23,6 +24,7 @@ const { item } = Astro.props;
         <li>{tag}</li>
       ))}
     </ul>
+    <RepositoryLink project={item} />
     {"art" in item && <ProjectArt art={item.art} />}
   </section>
   {"art" in item ? (

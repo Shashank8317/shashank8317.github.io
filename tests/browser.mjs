@@ -10,6 +10,14 @@ assert(
   ["127.0.0.1", "localhost"].includes(root.hostname),
   "Local previews only",
 );
+const repos = new Map([
+  ["terraform-aws", "https://github.com/Shashank8317/terraform-aws-infrastructure-platform"],
+  ["devsecops", "https://github.com/Shashank8317/devsecops-pipeline"],
+  ["gitops", "https://github.com/Shashank8317/kubernetes-gitops-platform"],
+  ["observability", "https://github.com/Shashank8317/kubernetes-observability-stack"],
+  ["automation", "https://github.com/Shashank8317/python-cloud-automation-toolkit"],
+  ["developer-platform", "https://github.com/Shashank8317/internal-developer-platform"],
+]);
 const widths = [
   320, 360, 390, 720, 721, 768, 930, 931, 940, 941, 1024, 1280, 1440, 1920,
 ];
@@ -312,6 +320,16 @@ try {
   );
   await page.reload();
   await page.waitForSelector(".card:nth-child(8):visible");
+  assert.equal(await page.locator(".card .repo-link").count(), repos.size);
+  for (const [slug, url] of repos) {
+    const card = page.locator(".card").filter({
+      has: page.locator('h3 a[href$="/' + slug + '/"]'),
+    });
+    const link = card.locator(".repo-link");
+    assert.equal(await link.getAttribute("href"), url);
+    // Check hit testing against the card's full-size overlay without leaving the site.
+    await link.click({ trial: true });
+  }
   const hrefs = await page
     .locator("main a")
     .evaluateAll((links) => [...new Set(links.map((a) => a.href))]);
@@ -331,6 +349,13 @@ try {
     const slug = url.slice(root.href.length, -1);
     await open(url);
     await checkPage();
+    const sourceLink = page.locator("main .repo-link");
+    if (repos.has(slug)) {
+      assert.equal(await sourceLink.getAttribute("href"), repos.get(slug));
+      await sourceLink.click({ trial: true });
+    } else {
+      assert.equal(await sourceLink.count(), 0);
+    }
     for (const width of [320, 390, 768, 1440]) {
       await resize(width);
       await layout();

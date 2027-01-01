@@ -1,0 +1,23 @@
+---
+import { projectRepository } from "../data/projects";
+import Icon from "./Icon.astro";
+
+interface Props {
+  project: { slug: string; title: string };
+  compact?: boolean;
+}
+const { project, compact = false } = Astro.props;
+const label = compact ? "GitHub" : "View source on GitHub";
+const url = projectRepository(project.slug);
+---
+
+{url && (
+  <a
+    href={url}
+    class:list={["repo-link", { compact }]}
+    aria-label={`${label} for ${project.title}`}
+  >
+    {label}
+    <Icon name="external" size={16} />
+  </a>
+)}

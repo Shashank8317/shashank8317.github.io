@@ -10,6 +10,19 @@ import terraform from "../../labs/terraform-aws/evidence/verified.json";
 import results from "../../labs/platform/evidence/verified.json";
 import { profile } from "./profile";
 
+const repositories: Partial<Record<string, string>> = {
+  "terraform-aws": "https://github.com/Shashank8317/terraform-aws-infrastructure-platform",
+  "devsecops": "https://github.com/Shashank8317/devsecops-pipeline",
+  "gitops": "https://github.com/Shashank8317/kubernetes-gitops-platform",
+  "observability": "https://github.com/Shashank8317/kubernetes-observability-stack",
+  "automation": "https://github.com/Shashank8317/python-cloud-automation-toolkit",
+  "developer-platform": "https://github.com/Shashank8317/internal-developer-platform",
+};
+
+export function projectRepository(slug: string) {
+  return repositories[slug];
+}
+
 const inventory = Object.values(terraform.modules);
 if (
   inventory.length !== 6 ||

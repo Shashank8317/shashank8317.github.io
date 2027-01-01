@@ -124,7 +124,7 @@ footer,
   line-height: 1.3;
   text-wrap: balance;
 }
-.card a::after {
+.card h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -132,10 +132,10 @@ footer,
 .card h3 a:hover {
   color: white;
 }
-.card a:focus-visible {
+.card h3 a:focus-visible {
   outline: none;
 }
-.card a:focus-visible::after {
+.card h3 a:focus-visible::after {
   outline: 3px solid #c8adff;
   outline-offset: -4px;
   border-radius: 17px;
@@ -152,7 +152,31 @@ footer,
   color: var(--accent);
   font: 12px var(--mono);
 }
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c7b4ff;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 650;
+  min-height: 44px;
+}
+.repo-link.compact {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  margin: -8px 0;
+}
+.repo-link:hover,
+.repo-link:focus-visible {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .card-action {
+  flex-wrap: wrap;
+  gap: 12px;
   font-size: 14px;
   font-weight: 650;
   padding-top: 16px;
@@ -163,7 +187,7 @@ footer,
 .note-link svg {
   transition: transform 0.25s;
 }
-.card:hover .card-action svg,
+.card:hover .card-action span svg,
 .note-link:hover svg {
   transform: translateX(4px);
 }
