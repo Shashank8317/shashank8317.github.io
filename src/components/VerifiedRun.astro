@@ -1,0 +1,65 @@
+---
+import { projectRepository, runDate, verifiedRuns } from "../data/projects";
+import terraform from "../../labs/terraform-aws/evidence/verified.json";
+import Icon from "./Icon.astro";
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const run = verifiedRuns[slug];
+const repo = projectRepository(slug);
+if (!run || !repo) throw new Error("Missing test record for " + slug);
+const suite = run.pythonTests
+  ? run.pythonTests + " Python tests passed"
+  : terraform.passed + " mock scenarios passed";
+---
+
+<aside class="verified-run" aria-label="End-to-end verification">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <strong>End-to-end test passed</strong>
+    <time datetime={runDate}>1 Jan 2027</time>
+  </div>
+  <p>{suite} on a fresh clone. {run.detail}</p>
+  <a href={repo + "/commit/" + run.revision}>
+    Tested commit <code>{run.revision.slice(0, 7)}</code>
+    <Icon name="external" size={15} />
+  </a>
+</aside>
+
+<style>
+  .verified-run {
+    margin-top: 20px;
+    padding: 18px clamp(16px, 3vw, 24px);
+    border-radius: 14px;
+    border: 1px solid #274945;
+    background: linear-gradient(115deg, #0e2024, #11131f);
+    font-size: 15px;
+  }
+  strong {
+    color: #75e6c3;
+  }
+  time {
+    font: 13px var(--mono);
+    color: #bbc7cf;
+  }
+  .verified-run p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: #d1d5e5;
+    margin: 9px 0;
+  }
+  .verified-run a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 650;
+    font-size: 14px;
+    min-height: 32px;
+    color: #c8b6ff;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

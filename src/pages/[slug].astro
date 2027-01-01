@@ -1,4 +1,5 @@
 ---
+import VerifiedRun from "../components/VerifiedRun.astro";
 import RepositoryLink from "../components/RepositoryLink.astro";
 import Reading from "../layouts/Reading.astro";
 import { featured, labs } from "../data/projects";
@@ -25,6 +26,7 @@ const { item } = Astro.props;
       ))}
     </ul>
     <RepositoryLink project={item} />
+    {!("art" in item) && <VerifiedRun slug={item.slug} />}
     {"art" in item && <ProjectArt art={item.art} />}
   </section>
   {"art" in item ? (
@@ -85,16 +87,28 @@ const { item } = Astro.props;
         <details>
           <summary>Reproduce this test</summary>
           <p>
-            On an Apple Silicon Mac with Python 3.14 and Git, start in the
-            portfolio repository. Setup downloads free tools
-            {item.slug !== "automation" && " and container images"}. The test
-            uses synthetic data.
+            Start at the root of the linked project repository.
+            {item.slug === "automation"
+              ? " Use Python 3.14 with venv. The CLI uses stubbed S3 requests."
+              : " Use an Apple Silicon Mac with virtualization, Python 3.14, Git and curl. Setup downloads tools and images. Run ./lab down after testing, even if a check fails."}
           </p>
-          <pre><code>{["cd labs/platform","./lab bootstrap",...(item.slug==="automation"?["./lab test",item.command,"./lab inventory --mock-write"]:["./lab up",item.command,"./lab down"])].join("\n")}</code></pre>
-          <p>
-            See <code>labs/platform/{item.slug}/README.md</code> for the
-            walkthrough.
-          </p>
+          <pre><code>{(item.slug === "automation"
+            ? [
+                "python3 -m venv .venv",
+                ".venv/bin/python -m pip install -r requirements.txt",
+                ".venv/bin/python -m pytest -q",
+                item.command,
+                item.command + " --mock-write",
+                item.command,
+              ]
+            : [
+                "cd labs/platform",
+                "./lab bootstrap",
+                "./lab test",
+                "./lab up",
+                item.command,
+                "./lab down",
+              ]).join("\n")}</code></pre>
         </details>
       </section>
       <section>

@@ -330,6 +330,14 @@ try {
     // Check hit testing against the card's full-size overlay without leaving the site.
     await link.click({ trial: true });
   }
+  const summary = page.locator(".run-summary");
+  assert.match(await summary.innerText(), /6 labs passed end to end/);
+  await summary.locator("summary").click();
+  assert.match(await summary.innerText(), /122 tests/);
+  await resize(320);
+  await layout();
+  await accessibility();
+  await summary.locator("summary").click();
   const hrefs = await page
     .locator("main a")
     .evaluateAll((links) => [...new Set(links.map((a) => a.href))]);
@@ -353,8 +361,15 @@ try {
     if (repos.has(slug)) {
       assert.equal(await sourceLink.getAttribute("href"), repos.get(slug));
       await sourceLink.click({ trial: true });
+      const run = page.locator(".verified-run");
+      assert.equal(await run.count(), 1);
+      const href = await run.locator("a").getAttribute("href");
+      assert(href.startsWith(repos.get(slug) + "/commit/"));
+      assert.match(href, /\/commit\/[a-f0-9]{40}$/);
+      assert.match(await run.innerText(), /End-to-end test passed/);
     } else {
       assert.equal(await sourceLink.count(), 0);
+      assert.equal(await page.locator(".verified-run").count(), 0);
     }
     for (const width of [320, 390, 768, 1440]) {
       await resize(width);
@@ -370,7 +385,7 @@ try {
       await page.click(".lab-report summary");
       assert.match(
         await page.innerText(".lab-report pre"),
-        /\.\/lab bootstrap/,
+        slug === "automation" ? /inventory\.py --mock-write/ : /\.\/lab bootstrap/,
       );
       await resize(320);
       await layout();

@@ -4,7 +4,7 @@ import ProjectCard from "../components/ProjectCard.astro";
 import Stack from "../components/Stack.astro";
 import Terminal from "../components/Terminal.astro";
 import { profile as p } from "../data/profile";
-import { projects, featured } from "../data/projects";
+import { projects, featured, verifiedRuns, pythonPasses } from "../data/projects";
 import { notes } from "../data/notes";
 import Icon from "../components/Icon.astro";
 import Career from "../components/Career.astro";
@@ -217,6 +217,23 @@ const canonical = new URL(base, Astro.site);
                 All projects <span>{projects.length}</span>
               </button>
             </div>
+          </div>
+          <div class="run-summary">
+            <strong>{Object.keys(verifiedRuns).length} labs passed end to end</strong>
+            <span>
+              Fresh clones · Local infrastructure · Mock AWS services
+            </span>
+            <details>
+              <summary>Test scope</summary>
+              <p>
+                On 1 January 2027, five Python suites passed {pythonPasses} tests,
+                including shared cases. Terraform passed 27 mock scenarios separately.
+                Four projects ran in a disposable VM. Each Kubernetes test used
+                a fresh kind cluster. All six source scans found zero secrets.
+                The tests covered synthetic workloads and excluded package CVEs
+                and live AWS behavior.
+              </p>
+            </details>
           </div>
           <div
             id="project-list"

@@ -810,3 +810,41 @@ dialog [data-run] {
     margin: 0;
   }
 }
+
+.run-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-bottom: 24px;
+  padding: 14px 18px;
+  font-size: 14px;
+  background: #101720;
+  border: 1px solid #263744;
+  border-radius: 14px;
+  color: #c6cadd;
+}
+.run-summary strong {
+  color: #75e6c3;
+}
+.run-summary summary {
+  color: #c8b6ff;
+  cursor: pointer;
+  font-weight: 650;
+}
+.run-summary details:not([open]) {
+  margin-left: auto;
+}
+.run-summary details[open] {
+  width: 100%;
+}
+.run-summary p {
+  margin-top: 8px;
+  max-width: 85ch;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .run-summary details:not([open]) {
+    margin-left: 0;
+  }
+}

@@ -1,4 +1,5 @@
 ---
+import VerifiedRun from "../components/VerifiedRun.astro";
 import RepositoryLink from "../components/RepositoryLink.astro";
 import Reading from "../layouts/Reading.astro";
 import { projects } from "../data/projects";
@@ -34,6 +35,7 @@ const tiers = [
       infrastructure is involved.
     </p>
     <RepositoryLink project={project} />
+    <VerifiedRun slug={project.slug} />
     <dl class="readings" style={`--accent:${project.color}`}>
       <div>
         <dt>Mock tests</dt>

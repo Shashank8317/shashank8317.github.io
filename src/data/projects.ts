@@ -23,6 +23,49 @@ export function projectRepository(slug: string) {
   return repositories[slug];
 }
 
+// Reviewed fresh-clone runs. Revisions refer to the exact code tested.
+export const runDate = "2027-01-01";
+export const verifiedRuns: Record<string, {
+  revision: string;
+  pythonTests: number;
+  detail: string;
+}> = {
+  "terraform-aws": {
+    revision: "1825acd64a44c3db2a479c5dcbee5994a217ef9f",
+    pythonTests: 0,
+    detail: "Seven CI failure cases stopped the build as expected. The restored baseline passed without leaving Terraform state."
+  },
+  "devsecops": {
+    revision: "35d9051f068471432193a9485e18f0afd774fb94",
+    pythonTests: 12,
+    detail: "The pipeline stopped a root-user build before it reached Docker. The corrected container passed its health check, served v1 and was removed."
+  },
+  "gitops": {
+    revision: "cb77ab1002ec2fd976298ed8c642f170f31c8e0c",
+    pythonTests: 28,
+    detail: "Argo CD restored three replicas without a Git change. The rollback restored both the original Git tree and the v1 response. Deleting the application pruned its resources."
+  },
+  "observability": {
+    revision: "74597db14515b1adcfcc47d7f731deb5f58d643f",
+    pythonTests: 33,
+    detail: "Both Grafana panels returned the expected data. The alert fired at 11 errors per 1,000 requests and cleared when the error count returned to zero."
+  },
+  "automation": {
+    revision: "19b23bdb187e35c499416bff21d049ed27209d75",
+    pythonTests: 10,
+    detail: "With networking blocked, the CLI produced identical dry runs before and after a simulated write. The owner tag remained intact."
+  },
+  "developer-platform": {
+    revision: "6f417b265244c1cf1145f240740446225a24b3de",
+    pythonTests: 39,
+    detail: "A separate two-replica deployment rejected a duplicate request, exposed both dashboards on localhost, recovered from a simulated incident and was removed."
+  }
+};
+
+export const pythonPasses = Object.values(verifiedRuns).reduce(
+  (total, run) => total + run.pythonTests, 0,
+);
+
 const inventory = Object.values(terraform.modules);
 if (
   inventory.length !== 6 ||
@@ -176,7 +219,7 @@ export const labs = [
       ["Stubbed writes", String(cloud.mockWrites)],
     ],
     note: "The planner preserved an owner tag and skipped the already compliant object. The tests blocked sockets and DNS, then checked retry limits, access denial and invalid continuation tokens.",
-    command: "./lab inventory",
+    command: ".venv/bin/python inventory.py",
     question: "How many API pages are needed?",
     unit: "Inventory records",
     max: 250,
