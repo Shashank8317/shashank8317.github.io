@@ -1,0 +1,100 @@
+---
+import { notes } from "../data/notes";
+import type { projects } from "../data/projects";
+import Icon from "./Icon.astro";
+import RepositoryLink from "./RepositoryLink.astro";
+interface Props {
+  project: (typeof projects)[number];
+}
+const { project } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const articles = notes.filter(note => note.project === project.slug);
+if (!articles.length) throw Error("Missing project article for " + project.slug);
+---
+
+<div class="case-study" style={`--accent:${project.color}`}>
+  <div class="tools-row">
+    <div>
+      <h2>Tech stack</h2>
+      <ul class="flex flex-wrap gap-2">
+        {project.tags.map(tag => <li>{tag}</li>)}
+      </ul>
+    </div>
+    <RepositoryLink project={project} />
+  </div>
+  <div class="comparison">
+    <div>
+      <h2><Icon name="pulse" />Problem</h2>
+      <p>{project.problem}</p>
+    </div>
+    <div>
+      <h2><Icon name="layers" />Solution</h2>
+      <p>{project.solution}</p>
+    </div>
+  </div>
+  <div class="related">
+    <h2>From the blog</h2>
+    {articles.map(note => (
+      <a href={base + "/blog/" + note.slug + "/"}>
+        <span>{note.title}</span><Icon name="arrow" size={18} />
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .case-study { margin: 28px 0; }
+  .tools-row, .related a, h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tools-row, .related a { justify-content: space-between; }
+  .tools-row { flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+  h2 { font-size: 21px; letter-spacing: -.03em; margin: 0 0 10px; }
+  .tools-row h2, .related h2 {
+    font: 13px var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--accent);
+  }
+  li {
+    background: color-mix(in srgb, var(--accent) 9%, #10111a);
+    border: 1px solid color-mix(in srgb, var(--accent) 23%, #10111a);
+    padding: 6px 11px;
+    font: 13px var(--mono);
+    border-radius: 7px;
+  }
+  .comparison {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-block: 1px solid var(--line);
+    margin: 26px 0;
+  }
+  .comparison > div { padding: 24px 24px 24px 0; }
+  .comparison > div + div {
+    padding-inline: 24px 0;
+    border-left: 1px solid var(--line);
+    background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent);
+  }
+  .comparison :global(svg), .related :global(svg) { color: var(--accent); flex: none; }
+  .comparison p { color: #c4c7dc; line-height: 1.75; }
+  .related h2 { margin-bottom: 4px; }
+  .related a { min-height: 44px; padding: 8px 0; font-weight: 700; }
+  .related a + a { border-top: 1px solid var(--line); }
+  .related a:hover, .related a:focus-visible { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .related :global(svg) { transition: transform .2s; }
+    .related a:hover :global(svg) { transform: translateX(4px); }
+  }
+  @media (max-width: 680px) {
+    .comparison { grid-template-columns: 1fr; }
+    .comparison > div { padding: 20px 0; }
+    .comparison > div + div {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+      padding-inline: 0;
+      background: none;
+    }
+  }
+</style>

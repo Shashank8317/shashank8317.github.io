@@ -39,11 +39,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     </ul>
     <div class="card-action mt-auto">
       <span class="inline-flex items-center gap-2">
-        {"art" in p
-          ? p.art === "infra"
-            ? "View case study"
-            : "Explore project"
-          : "View test results"}
+        View case study
         <Icon name="arrow" size={18} />
       </span>
       <RepositoryLink project={p} compact />

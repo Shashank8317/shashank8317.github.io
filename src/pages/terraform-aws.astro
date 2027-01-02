@@ -1,6 +1,6 @@
 ---
 import VerifiedRun from "../components/VerifiedRun.astro";
-import RepositoryLink from "../components/RepositoryLink.astro";
+import CaseStudy from "../components/CaseStudy.astro";
 import Reading from "../layouts/Reading.astro";
 import { projects } from "../data/projects";
 import checks from "../../labs/terraform-aws/evidence/verified.json";
@@ -34,7 +34,7 @@ const tiers = [
       {project.summary} All IDs are synthetic. No AWS account or running
       infrastructure is involved.
     </p>
-    <RepositoryLink project={project} />
+    <CaseStudy project={project} />
     <VerifiedRun slug={project.slug} />
     <dl class="readings" style={`--accent:${project.color}`}>
       <div>

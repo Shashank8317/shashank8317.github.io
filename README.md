@@ -62,7 +62,7 @@ On macOS, the [test launcher](tests/launch.mjs) uses a temporary copy of the Pla
 
 - [Profile](src/data/profile.ts) controls all personal facts, employment history, workplace projects, education, contact links, skills and certifications. The public email is visible to crawlers. Review it before release.
 - [Projects](src/data/projects.ts) feeds a shared [card component](src/components/ProjectCard.astro) with two workplace examples and six locally verified projects. The [Terraform results](labs/terraform-aws/evidence/verified.json) cover mock plans and configuration checks. The [browser simulations](src/data/simulate.ts) illustrate the concepts separately from the [recorded results](labs/platform/evidence/verified.json).
-- [Engineering notes](src/data/notes.ts) contains the two technical articles. Add new entries with unique URL slugs. Update the reviewed route list in scripts/review.mjs and the browser route checks when adding a page.
+- [Engineering notes](src/data/notes.ts) contains the technical articles. Give each entry a unique slug and set its project field to the matching project slug. Every project needs a related article. Update the reviewed route list in scripts/review.mjs and the browser route checks when adding a page.
 - [Career](src/components/Career.astro) is shared by the landing page and the [printable resume](src/pages/resume.astro). The standalone resume is omitted from the sitemap and marked noindex. It remains publicly readable wherever the site is served.
 - [Roadmap](ROADMAP.md) defines local lab milestones. [Contributor instructions](AGENTS.md) cover budget and privacy.
 

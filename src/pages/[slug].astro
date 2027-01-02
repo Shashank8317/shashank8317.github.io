@@ -1,6 +1,6 @@
 ---
 import VerifiedRun from "../components/VerifiedRun.astro";
-import RepositoryLink from "../components/RepositoryLink.astro";
+import CaseStudy from "../components/CaseStudy.astro";
 import Reading from "../layouts/Reading.astro";
 import { featured, labs } from "../data/projects";
 import { profile } from "../data/profile";
@@ -20,12 +20,7 @@ const { item } = Astro.props;
     <div class="eyebrow">{item.status}</div>
     <h1>{item.title}</h1>
     <p class="lead">{item.summary}</p>
-    <ul class="tags flex flex-wrap gap-2">
-      {item.tags.map((tag) => (
-        <li>{tag}</li>
-      ))}
-    </ul>
-    <RepositoryLink project={item} />
+    <CaseStudy project={item} />
     {!("art" in item) && <VerifiedRun slug={item.slug} />}
     {"art" in item && <ProjectArt art={item.art} />}
   </section>
@@ -35,39 +30,12 @@ const { item } = Astro.props;
       <h3>
         {profile.employment[0].title} · {profile.employment[0].company}
       </h3>
-      <p>{item.plan}</p>
-      {item.art === "prism" ? (
-        <>
-          <h3 class="mt-8">Infrastructure and delivery</h3>
-          <p>
-            I provisioned AWS infrastructure with Terraform and managed Amazon
-            EKS clusters for Prism. The platform helps teams monitor service
-            performance, detect anomalies and track spending across clouds.
-          </p>
-          <h3 class="mt-8">Release workflow</h3>
-          <p>
-            I built and maintained GitLab CI/CD and GitHub Actions pipelines for
-            build, test and deployment. I worked with other engineering teams on
-            infrastructure changes that supported cost reporting and operational
-            monitoring.
-          </p>
-        </>
-      ) : (
-        <>
-          <h3 class="mt-8">The question</h3>
-          <p>
-            Can a containerized text model respond to changing inference demand
-            by adjusting the number of serving replicas?
-          </p>
-          <h3 class="mt-8">What I tested</h3>
-          <p>
-            I worked with developers to containerize chatbot and text model
-            serving components. We evaluated whether the containers could fit
-            into a CI/CD pipeline. The work was a proof of concept for MLOps
-            infrastructure.
-          </p>
-        </>
-      )}
+      <p>
+        {item.plan}{" "}
+        {item.art === "prism"
+          ? "I worked with engineering teams on infrastructure changes for cost reporting, performance monitoring and anomaly detection."
+          : "I worked with developers to evaluate how chatbot and text model containers could fit into a CI/CD pipeline."}
+      </p>
     </section>
   ) : (
     <>

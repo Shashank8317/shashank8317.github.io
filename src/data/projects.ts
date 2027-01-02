@@ -91,6 +91,8 @@ export const featured = [
     icon: siTerraform,
     color: "#b396ff",
     slug: "terraform-aws",
+    problem: "A plan can be valid while placing an instance in the database tier or allowing an extra outbound port. How can I catch those changes without creating AWS resources?",
+    solution: "I gave the mock subnets distinct IDs and checked where each module used them. I then changed one rule at a time and required the matching assertion to fail.",
     art: "infra",
     status: "Verified locally",
     summary: `Six Terraform modules for a private AWS network. I checked ${terraform.resources} modeled resources with offline mock plans and Trivy.`,
@@ -102,6 +104,8 @@ export const featured = [
     icon: null,
     color: "#58e1cb",
     slug: "prism",
+    problem: "Prism needed a repeatable way to deploy microservices on Amazon EKS while infrastructure and application changes moved through separate teams.",
+    solution: "I managed AWS resources with Terraform and built GitLab CI/CD and GitHub Actions workflows for building, testing and deploying the services.",
     art: "prism",
     status: "Professional work",
     summary:
@@ -114,6 +118,8 @@ export const featured = [
     icon: null,
     color: "#79b7ff",
     slug: "llm-serving",
+    problem: "Inference demand varies. We wanted to find out whether model endpoints could scale with requests and fit an existing release workflow.",
+    solution: "I packaged the endpoints with Docker and tested KEDA scaling on Kubernetes under different inference loads. This work was a proof of concept.",
     art: "model",
     status: "Proof of concept",
     summary:
@@ -135,6 +141,8 @@ export const labs = [
   {
     title: "End-to-End DevSecOps Pipeline",
     slug: "devsecops",
+    problem: "A container can start and serve traffic while running as root. A passing health check alone would let that image through.",
+    solution: "I put a Trivy configuration check before the build and challenged it with a root-user fixture. I then checked the corrected container’s user and health at runtime.",
     icon: siTrivy,
     color: "#53dbbd",
     summary:
@@ -161,6 +169,8 @@ export const labs = [
   {
     title: "Kubernetes GitOps Platform",
     slug: "gitops",
+    problem: "Someone can change a Deployment directly, or a release commit can introduce the wrong setting. Both alter the service, but they need different fixes.",
+    solution: "I used Argo CD to reconcile manual changes against Git. To undo a committed release, I reverted the change in Git and checked what the service returned.",
     icon: siKubernetes,
     color: "#6ba7ff",
     summary:
@@ -184,6 +194,8 @@ export const labs = [
   {
     title: "Kubernetes Observability Stack",
     slug: "observability",
+    problem: "The alert should stay quiet at exactly 1% failures, fire only after a sustained breach and clear when the service recovers.",
+    solution: "I controlled the number of failed requests in a fixed window, followed the Prometheus alert state and checked the same data in Grafana.",
     icon: siGrafana,
     color: "#ffad64",
     summary:
@@ -206,6 +218,8 @@ export const labs = [
   {
     title: "Python Cloud Automation Toolkit",
     slug: "automation",
+    problem: "A throttled or incomplete S3 listing can hide objects from a retention report. A preview also needs to leave existing tags untouched.",
+    solution: "I separated inventory, planning and writes. A stubbed S3 client exercised retries and pagination, and the dry-run test allowed only reads.",
     icon: siPython,
     color: "#ffdc73",
     summary:
@@ -229,11 +243,13 @@ export const labs = [
   {
     title: "Internal Developer Platform",
     slug: "developer-platform",
+    problem: "A service template can look complete on the machine where it was written. Could a clean checkout deploy a service within its CPU quota and remove it afterward?",
+    solution: "I built a Python CLI that validates the replica budget, builds the image, deploys through Argo CD and checks Grafana. The rehearsal also verifies teardown.",
     icon: siDocker,
     color: "#7bcfff",
     summary:
       "One CLI takes a named service from a template through build, deployment, monitoring and teardown.",
-    tags: ["Docker", "Kubernetes", "Python"],
+    tags: ["Docker", "Kubernetes", "Python", "Argo CD", "Grafana"],
     heading: "Can a new checkout reproduce the workflow?",
     plan: "I used a clean local Git clone and cached tools to build the checkout service. The CLI checked the requested CPU budget, deployed the service through Argo CD and queried both dashboard panels through Grafana.",
     findings: [

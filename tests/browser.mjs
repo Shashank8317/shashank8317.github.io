@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { notes } from "../src/data/notes.ts";
 import { profile } from "../src/data/profile.ts";
 import { launch } from "./launch.mjs";
 import terraform from "../labs/terraform-aws/evidence/verified.json" with { type: "json" };
@@ -411,7 +412,8 @@ try {
   const routes = hrefs.filter(
     (a) => a.startsWith(root.origin) && !a.includes("#"),
   );
-  assert.equal(routes.length, 11);
+  assert.equal(routes.length, 8 + 1 + notes.length);
+  assert.equal(new Set(notes.map(note => note.project)).size, 8);
   for (const width of [320, 720, 768, 931, 960, 1280]) {
     await resize(width);
     await layout();
@@ -424,6 +426,20 @@ try {
     const slug = url.slice(root.href.length, -1);
     await open(url);
     await checkPage();
+    if (slug.startsWith("blog/")) {
+      const note = notes.find(n => "blog/" + n.slug === slug);
+      assert(note);
+      assert.equal(await page.getAttribute(".project-back", "href"), root.pathname + note.project + "/");
+      assert(routes.includes(root.href + note.project + "/"));
+    } else if (slug !== "resume") {
+      assert.deepEqual(await page.locator(".case-study h2").allTextContents()
+        .then(texts => texts.map(text => text.trim())), ["Tech stack", "Problem", "Solution", "From the blog"]);
+      const related = notes.filter(n => n.project === slug);
+      assert(related.length > 0);
+      const urls = await page.locator(".related a").evaluateAll(links => links.map(a => a.href));
+      assert.deepEqual(urls, related.map(note => root.href + "blog/" + note.slug + "/"));
+      for (const href of urls) assert(routes.includes(href));
+    }
     const sourceLink = page.locator("main .repo-link");
     if (repos.has(slug)) {
       assert.equal(await sourceLink.getAttribute("href"), repos.get(slug));
