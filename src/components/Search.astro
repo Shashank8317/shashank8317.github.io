@@ -1,0 +1,95 @@
+---
+import { projects } from "../data/projects";
+import { notes } from "../data/notes";
+import Icon from "./Icon.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const entries = [
+  ...projects.map(p => ({ title: p.title, type: "Project", href: base + "/" + p.slug + "/", keywords: p.tags.join(" ") })),
+  {title: "Resume", type: "Page", href: base + "/resume/", keywords: "cv download print"},
+  ...["Skills", "Experience", "Education", "Certifications", "Blog", "Contact"].map(title => ({
+    title, type: "Section", href: "#" + title.toLowerCase(), keywords: ""
+  })),
+  ...notes.map(n => ({title: n.title, type: "Note", href: base + "/blog/" + n.slug + "/", keywords: n.category})),
+];
+---
+<dialog id="search" aria-label="Search portfolio">
+  <div class="search-head">
+    <input aria-label="Search portfolio" placeholder="Search projects, tools, notes…" type="search" autocomplete="off" />
+    <form method="dialog"><button aria-label="Close search">×</button></form>
+  </div>
+  <div class="results">
+    {entries.map(entry => (
+      <a href={entry.href} data-keywords={entry.keywords}>
+        <span>{entry.title}</span><small>{entry.type}</small><Icon name="arrow" size={16} />
+      </a>
+    ))}
+    <p hidden role="status">No matches. Try Kubernetes or Terraform.</p>
+  </div>
+</dialog>
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>("#find")!;
+  const search = document.querySelector<HTMLDialogElement>("#search")!;
+  const field = search.querySelector("input")!;
+  const list = search.querySelector(".results")!;
+  const links = [...list.querySelectorAll("a")];
+  const empty = list.querySelector("p")!;
+  function filter() {
+    const terms = field.value.trim().toLowerCase().split(/\s+/);
+    for (const link of links) {
+      const words = [link.querySelector("span")!.textContent, link.querySelector("small")!.textContent, link.dataset.keywords].join(" ").toLowerCase();
+      link.hidden = !terms.every(term => words.includes(term));
+    }
+    list.scrollTop = 0;
+    empty.hidden = links.some(link => !link.hidden);
+  }
+  function openSearch() {
+    field.value = "";
+    filter();
+    search.showModal();
+    field.focus();
+  }
+  trigger.hidden = false;
+  if (/Mac/.test(navigator.userAgent)) trigger.querySelector("kbd")!.textContent = "⌘ K";
+  trigger.setAttribute("aria-label", "Search portfolio " + trigger.querySelector("kbd")!.textContent);
+  trigger.onclick = openSearch;
+  field.oninput = filter;
+  document.addEventListener("keydown", event => {
+    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+    if (document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    openSearch();
+  });
+  search.onkeydown = event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      search.close();
+      return;
+    }
+    const visible = links.filter(link => !link.hidden);
+    if (!visible.length) return;
+    if (event.key === "Enter" && event.target === field) {
+      event.preventDefault();
+      visible[0].click();
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const current = visible.findIndex(link => link === document.activeElement);
+    const next = current + (event.key === "ArrowDown" ? 1 : -1);
+    (visible[next] ?? field).focus();
+  };
+  list.addEventListener("click", event => {
+    if ((event.target as Element).closest("a")) search.close();
+  });
+</script>
+<style>
+  #search {font: 600 15px/1.5 Manrope, sans-serif;}
+  .search-head, .results a {display:flex; align-items:center; gap:14px; padding:12px 18px;}
+  .search-head {border-bottom:1px solid var(--line);}
+  .search-head button {font-size:24px; width:36px;}
+  input {flex:1; min-width:0; font-size:16px; padding:6px;}
+  .results {max-height: min(54dvh,430px); overflow:auto; padding:8px;}
+  .results a {border-radius:8px; outline-offset:-3px;}
+  .results a:hover,.results a:focus {background:#25203e; color:#dfd7ff;}
+  .results small {margin-left:auto; color:#bbaaff; font:12px var(--mono);}
+  .results p {padding:1rem;}
+</style>

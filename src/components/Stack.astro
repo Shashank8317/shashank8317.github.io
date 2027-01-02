@@ -1,4 +1,14 @@
-<svg class="stack" viewBox="-330 -265 660 530" aria-hidden="true" fill="none">
+---
+import { siTerraform, siKubernetes, siDocker, siGrafana } from "simple-icons";
+const satellites = [
+  [siTerraform, -228, -140, "#b796ff"],
+  [siKubernetes, 226, -105, "#77bcff"],
+  [siDocker, -244, 108, "#54ddff"],
+  [siGrafana, 216, 146, "#ffad63"]
+] as const;
+---
+<div class="stack">
+<svg class="scene" viewBox="-330 -265 660 530" aria-hidden="true" fill="none">
   <defs>
     <linearGradient id="rim">
       <stop stop-color="#6542d6" />
@@ -63,7 +73,10 @@
         "M36 128l130 71",
         "M136 -107l65-35h56",
       ].map((d) => (
-        <path d={d} opacity=".64" />
+        <g>
+          <path d={d} opacity=".55" />
+          <path class="spark" d={d} pathLength="100" stroke="#aafcff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 110" />
+        </g>
       ))}
       {[
         [317, 118],
@@ -80,6 +93,10 @@
       ))}
     </g>
   </defs>
+  <g stroke="#afa0ff" opacity=".26">
+    <ellipse rx="292" ry="145" transform="rotate(-22)" stroke-dasharray="2 5"/>
+    <ellipse rx="302" ry="169" transform="rotate(14)" stroke-width=".8"/>
+  </g>
   <use href="#traces" />
   <use href="#traces" transform="rotate(180)" />
   <use
@@ -91,6 +108,7 @@
     opacity=".6"
   />
   {[72, -10, -92].map((y, i) => (
+    <g class={`plate p${i}`}>
     <g transform={`translate(0 ${y})`}>
       <use href="#layer" />
       {i < 2 && (
@@ -112,7 +130,9 @@
         </g>
       )}
     </g>
+    </g>
   ))}
+  <g class="plate p2">
   <g
     transform="translate(0 -92) matrix(1 .54 -1 .54 0 0)"
     stroke="white"
@@ -122,6 +142,7 @@
   >
     <path id="prompt" d="m-43-24 25 24-25 24m40 0h44" />
     <use href="#prompt" filter="url(#bloom)" />
+  </g>
   </g>
   {[-185, 0, 185].map((x) => (
     <path
@@ -142,4 +163,52 @@
   ].map(([x, y]) => (
     <path d={`M${x - 4} ${y}h8m-4 -4v8`} stroke="#baa2ff" />
   ))}
+  {satellites.map(([icon,x,y,color],i) => (
+    <g transform={`translate(${x} ${y})`} style={`color:${color}`}>
+      <g class="satellite" style={`animation-delay:-${i*1.6}s`}>
+        <rect x="-34" y="-34" width="68" height="68" rx="19" fill="#121329" stroke="currentColor" stroke-opacity=".62"/>
+        <rect x="-31" y="-31" width="62" height="62" rx="16" fill="currentColor" fill-opacity=".08"/>
+        <path transform="scale(1.55) translate(-12 -12)" d={icon.path} fill="currentColor"/>
+      </g>
+    </g>
+  ))}
 </svg>
+<button id="motion" hidden title="Pause animation" aria-label="Pause animation">
+  <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+    <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z"/>
+    <path class="play" d="M3 2l11 6-11 6z"/>
+  </svg>
+</button>
+</div>
+<script>
+  const stack = document.querySelector<HTMLElement>(".stack")!;
+  const motion = document.querySelector<HTMLButtonElement>("#motion")!;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  function resetTilt() {
+    stack.style.removeProperty("--pitch");
+    stack.style.removeProperty("--yaw");
+  }
+  function syncMotion() {
+    motion.hidden = reduce.matches;
+    const paused = stack.classList.contains("paused");
+    motion.title = paused ? "Play animation" : "Pause animation";
+    motion.setAttribute("aria-label", motion.title);
+    resetTilt();
+  }
+  motion.onclick = () => {
+    stack.classList.toggle("paused");
+    syncMotion();
+  };
+  reduce.addEventListener("change", syncMotion);
+  syncMotion();
+  new IntersectionObserver(([entry]) => {
+    stack.classList.toggle("offscreen", !entry.isIntersecting);
+  }).observe(stack);
+  stack.onpointermove = (event) => {
+    if (event.pointerType !== "mouse" || reduce.matches || stack.classList.contains("paused")) return;
+    const rect = stack.getBoundingClientRect();
+    stack.style.setProperty("--pitch", (0.5 - (event.clientY - rect.top)/rect.height)*14 + "deg");
+    stack.style.setProperty("--yaw", ((event.clientX - rect.left)/rect.width - 0.5)*20 + "deg");
+  };
+  stack.onpointerleave = resetTilt;
+</script>

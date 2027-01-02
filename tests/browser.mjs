@@ -176,7 +176,7 @@ try {
   await checkPage();
   const email = await page.locator("#contact .email a").getAttribute("href");
   const linkedin = await page
-    .locator('#contact a[href^="https:"]')
+    .locator('#contact a[href^="https://www.linkedin.com/"]')
     .getAttribute("href");
   assert.match(email, /^mailto:[^@]+@[^@]+\.[^@]+$/);
   assert.match(linkedin, /^https:\/\/www\.linkedin\.com\/in\//);
@@ -207,6 +207,45 @@ try {
       );
     }
   }
+  assert.equal(await page.getAttribute(".socials a[aria-label='GitHub profile']", "href"), profile.github);
+  assert.equal(await page.isVisible("#motion"), false);
+  const animation = () => page.locator(".satellite").first().evaluate(el => getComputedStyle(el).animationName);
+  assert.equal(await animation(), "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.waitForSelector("#motion");
+  assert.equal(await animation(), "drift");
+  await page.click("#motion");
+  assert.equal(await page.getAttribute("#motion", "aria-label"), "Play animation");
+  assert.equal(await page.locator(".satellite").first().evaluate(el => getComputedStyle(el).animationPlayState), "paused");
+  await page.click("#motion");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForSelector("#motion", { state: "hidden" });
+  for (const width of [320, 1440]) {
+    await resize(width);
+    if (width === 320) await page.click("#find");
+    else await page.keyboard.press("Control+k");
+    const input = page.locator("#search input");
+    await input.fill("not-a-real-project");
+    assert(await page.isVisible(".results p"));
+    await input.press("Escape");
+    assert(!(await page.isVisible("#search")));
+    await page.click("#find");
+    await input.fill("TeRRaForm AWS");
+    const first = page.locator(".results a:visible").first();
+    assert.equal(await first.getAttribute("href"), root.pathname + "terraform-aws/");
+    await layout();
+    await accessibility();
+    await page.keyboard.press("ArrowDown");
+    assert(await first.evaluate(el => document.activeElement === el));
+    await page.keyboard.press("Escape");
+    assert(!(await page.isVisible("#search")));
+  }
+  await page.click("#find");
+  await page.fill("#search input", "certifications");
+  await page.press("#search input", "Enter");
+  await page.waitForURL("**/#certifications");
+  assert(!(await page.isVisible("#search")));
+  console.log("Motion preferences, pause and keyboard search passed");
   await resize(800, 360);
   await page.click("#menu");
   await page.click('nav a[href="#contact"]');

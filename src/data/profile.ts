@@ -11,6 +11,7 @@ export const profile = {
     "I manage AWS and GCP infrastructure, automate CI/CD and troubleshoot production Kubernetes workloads. I also built a proof of concept for serving and scaling language models on Kubernetes.",
   goal: "I’m looking for international remote opportunities in DevOps and site reliability engineering with product teams.",
   email: "kshashank450@gmail.com",
+  github: "https://github.com/Shashank8317",
   linkedin: "https://www.linkedin.com/in/shashankm83/",
   employment: [
     {

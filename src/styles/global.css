@@ -155,12 +155,6 @@ section {
   right: -4%;
   width: 54%;
   filter: drop-shadow(0 12px 35px #4519e329);
-  animation: float 4s ease-in-out 1;
-}
-@keyframes float {
-  50% {
-    transform: translateY(-8px);
-  }
 }
 .available,
 .eyebrow {
