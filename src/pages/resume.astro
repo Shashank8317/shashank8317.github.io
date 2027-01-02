@@ -31,7 +31,7 @@ const downloads = import.meta.env.BASE_URL.replace(/\/$/, "") + "/downloads/";
         </div>
         <div class="print-contact">
           <a href={"mailto:" + p.email}>{p.email}</a> ·{" "}
-          <a href={p.linkedin}>
+          <a href={p.linkedin} target="_blank" rel="noopener noreferrer">
             {p.linkedin.replace(/^https:\/\//, "").replace(/\/$/, "")}
           </a>
         </div>

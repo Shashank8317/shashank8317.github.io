@@ -134,6 +134,16 @@ const accessibility = async () => {
   assert.deepEqual(issues, [], page.url() + " " + JSON.stringify(issues));
 };
 const checkPage = async () => {
+  const wrongTargets = await page.locator("a[href]").evaluateAll(links =>
+    links.filter(link => {
+      const url = new URL(link.href);
+      const external = url.protocol === "https:" && url.origin !== location.origin;
+      return external
+        ? link.target !== "_blank" || !link.relList.contains("noopener") || !link.relList.contains("noreferrer")
+        : Boolean(link.target);
+    }).map(link => link.href)
+  );
+  assert.deepEqual(wrongTargets, [], "Unexpected link tab behavior");
   assert.equal(await page.locator("h1").count(), 1, page.url());
   assert(await page.locator("meta[name=description]").getAttribute("content"));
   const expected = new URL(page.url()).pathname;
@@ -207,6 +217,24 @@ try {
       );
     }
   }
+  // Intercept the new tab before navigation so CI never contacts LinkedIn.
+  await context.route(profile.linkedin, route => route.fulfill({
+    contentType: "text/html", body: "<title>Mock profile</title>",
+  }));
+  for (const width of [320, 390, 940, 1440]) {
+    await resize(width);
+    const before = page.url();
+    const icon = page.locator('.socials a[aria-label="LinkedIn profile"] svg');
+    const [tab] = await Promise.all([page.waitForEvent("popup"), icon.click()]);
+    await tab.waitForLoadState("domcontentloaded");
+    assert.equal(tab.url(), profile.linkedin);
+    assert.equal(await tab.title(), "Mock profile");
+    assert(await tab.evaluate(() => window.opener === null));
+    assert.equal(page.url(), before);
+    await tab.close();
+  }
+  await context.unroute(profile.linkedin);
+  console.log("LinkedIn icon opens a separate tab on desktop and mobile");
   assert.equal(await page.getAttribute(".socials a[aria-label='GitHub profile']", "href"), profile.github);
   assert.equal(await page.isVisible("#motion"), false);
   const animation = () => page.locator(".satellite").first().evaluate(el => getComputedStyle(el).animationName);

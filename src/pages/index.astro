@@ -164,7 +164,7 @@ const canonical = new URL(base, Astro.site);
             </div>
             <div class="print-contact">
               <a href={"mailto:" + p.email}>{p.email}</a> ·{" "}
-              <a href={p.linkedin}>
+              <a href={p.linkedin} target="_blank" rel="noopener noreferrer">
                 {p.linkedin.replace(/^https:\/\//, "").replace(/\/$/, "")}
               </a>
             </div>
@@ -186,10 +186,10 @@ const canonical = new URL(base, Astro.site);
                 Resume
               </a>
               <div class="socials">
-                <a href={p.github} aria-label="GitHub profile">
+                <a href={p.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile" title="Open GitHub in a new tab">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siGithub.path}/></svg>
                 </a>
-                <a href={p.linkedin} aria-label="LinkedIn profile">
+                <a href={p.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile" title="Open LinkedIn in a new tab">
                   <Icon name="linkedin" />
                 </a>
                 <a href={"mailto:" + p.email} aria-label={"Email " + p.name}>
@@ -303,11 +303,11 @@ const canonical = new URL(base, Astro.site);
                 <Icon name="copy" size={17} />
               </button>
             </div>
-            <a href={p.github}>
+            <a href={p.github} target="_blank" rel="noopener noreferrer">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siGithub.path}/></svg>
               GitHub <Icon name="external" size={16} />
             </a>
-            <a href={p.linkedin}>
+            <a href={p.linkedin} target="_blank" rel="noopener noreferrer">
               <Icon name="linkedin" size={18} />
               LinkedIn <Icon name="external" size={16} />
             </a>

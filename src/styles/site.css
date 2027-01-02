@@ -568,6 +568,13 @@ dialog [data-run] {
     height: 100%;
   }
   .socials {
+    flex-basis: 100%;
+    gap: 4px;
+  }
+  .socials a {
+    min-width: 44px;
+  }
+  .socials:before {
     display: none;
   }
   .note-link {

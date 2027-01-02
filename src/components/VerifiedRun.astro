@@ -21,7 +21,7 @@ const suite = run.pythonTests
     <time datetime={runDate}>1 Jan 2027</time>
   </div>
   <p>{suite} on a fresh clone. {run.detail}</p>
-  <a href={repo + "/commit/" + run.revision}>
+  <a href={repo + "/commit/" + run.revision} target="_blank" rel="noopener noreferrer">
     Tested commit <code>{run.revision.slice(0, 7)}</code>
     <Icon name="external" size={15} />
   </a>
